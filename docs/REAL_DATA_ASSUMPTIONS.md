@@ -26,3 +26,8 @@ Ce document résume les choix d'adaptation implémentés dans [`ecom_agents/real
 - **Prix concurrent (`comp_price`) — proxy** : médiane hebdomadaire des prix des **autres** produits de la même catégorie (produit courant exclu). Il ne s'agit pas d'un relevé de concurrence externe réel.
 - **Avis clients (`reviews`) — placeholder uniquement** : `data/data.csv` ne contient aucun avis. Une table neutre et équilibrée (2 avis synthétiques par produit à `week = 0 < t0`, un positif `rating = 5` et un négatif `rating = 1`) est fournie uniquement pour permettre l'exécution de `ReputationAgent`. **Les métriques de réputation ne représentent aucun résultat réel et ne doivent pas être publiées.**
 - **Pas de backtest contrefactuel (`simulatable = False`)** : les politiques de prix (`backtest`, `reputation_quality`, `elasticity_quality`) ne sont pas évaluables sur données historiques réelles.
+## 5. Limites supplémentaires
+- **Coût arbitraire** : le CSV ne contient pas de coûts. Le coût est fixé à 60 % du prix de référence, donc toute analyse de marge dépend de cette hypothèse.
+- **Prévision plus facile que sur un catalogue réel** : seuls les produits vendus chaque semaine sont gardés (251 SKUs). Les chiffres de précision ne s'appliquent pas aux produits intermittents.
+- **Semaines de test** : les semaines [43, 51) ont été vues une première fois dans `run_real.py` avant l'évaluation finale. Elles correspondent à la saison pré-Noël (environ +23 % d'unités par rapport aux semaines d'entraînement).
+- **Sous-estimation du pic de Noël** : sur le total hebdomadaire, les modèles appris (Ridge, LSTM) sous-estiment la demande, alors que la prévision naïve la suit mieux.
