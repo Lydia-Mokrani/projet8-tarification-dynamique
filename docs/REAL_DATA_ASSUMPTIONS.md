@@ -1,0 +1,28 @@
+# Hypothèses et limites — Données réelles Online Retail (`data/data.csv`)
+
+Ce document résume les choix d'adaptation implémentés dans [`ecom_agents/real_data.py`](../ecom_agents/real_data.py) pour brancher le jeu Kaggle *Online Retail* sur [`world_from_tables`](../ecom_agents/data.py) sans modifier les modules existants.
+
+## 1. Périmètre et filtrage
+- **Pays** : `Country == "United Kingdom"` uniquement (marché principal).
+- **Transactions valides** : annulations exclues (`InvoiceNo` ne commençant pas par `"C"`), `Quantity > 0` et `UnitPrice > 0`.
+- **Codes non-produits exclus** : les `StockCode` sans chiffre (ex. `DOT`, `M` dans les séries denses UK) sont écartés afin de ne garder que de véritables SKUs.
+- **Prix hebdomadaire pondéré** : calculé par `(StockCode, week)` comme `revenue / units` (`sum(Quantity * UnitPrice) / sum(Quantity)`), et non en moyenne simple.
+
+## 2. Calendrier, semaines partielles et fermeture de Noël
+- L'historique brut couvre 54 semaines calendaires (`W-SUN`, du `2010-11-29/2010-12-05` au `2011-12-05/2011-12-11`).
+- La **première** (`2010-11-29/2010-12-05`) et la **dernière** (`2011-12-05/2011-12-11`) semaines calendaires partielles sont supprimées.
+- Les semaines sans aucune vente sont détectées et supprimées (`2010-12-27/2011-01-02`, fermeture hivernale).
+- Les **`T = 51`** semaines restantes sont renumérotées consécutivement `0 .. 50`.
+  - **Effet de décalage** : cette renumérotation ponte la semaine de fermeture entre l'indice `2` (`2010-12-20/2010-12-26`) et l'indice `3` (`2011-01-03/2011-01-09`), introduisant une approximation de 1 semaine sur les fenêtres glissantes traversant cette transition et sur la phase de `harmonics(w)` (`période = 52`).
+- **Une seule année de données** : avec 51 semaines retenues, le jeu ne contient qu'un seul cycle saisonnier annuel.
+
+## 3. Biais de sélection
+- Seuls les produits ayant `units > 0` dans **chacune** des 51 semaines retenues (période de test `>= t0` incluse) sont conservés (`251` SKUs UK denses sur `253` StockCodes bruts avant exclusion de `DOT` et `M`).
+- Ce filtre introduit un **biais de sélection / survivance** : les résultats de prévision ne portent que sur les références actives en continu sur l'ensemble de l'année, et non sur les produits intermittents ou à faible rotation.
+
+## 4. Proxies et données fictives (absentes de `data/data.csv`)
+- **Catégories (`category`)** : dérivées de mots-clés sur `Description` (`sacs`, `cuisine`, `deco`, `rangement_papeterie`, `autres`), jamais du niveau de prix.
+- **Prix catalogue (`p_ref`) et coût (`cost`)** : `p_ref` = médiane des prix hebdomadaires observés strictement sur `[:t0]` ; `cost = 0.60 * p_ref` (coûts absents du CSV).
+- **Prix concurrent (`comp_price`) — proxy** : médiane hebdomadaire des prix des **autres** produits de la même catégorie (produit courant exclu). Il ne s'agit pas d'un relevé de concurrence externe réel.
+- **Avis clients (`reviews`) — placeholder uniquement** : `data/data.csv` ne contient aucun avis. Une table neutre et équilibrée (2 avis synthétiques par produit à `week = 0 < t0`, un positif `rating = 5` et un négatif `rating = 1`) est fournie uniquement pour permettre l'exécution de `ReputationAgent`. **Les métriques de réputation ne représentent aucun résultat réel et ne doivent pas être publiées.**
+- **Pas de backtest contrefactuel (`simulatable = False`)** : les politiques de prix (`backtest`, `reputation_quality`, `elasticity_quality`) ne sont pas évaluables sur données historiques réelles.
