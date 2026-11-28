@@ -4,3 +4,4 @@ __pycache__/
 Reviews.csv
 models/
 Reviews.csv
+*.zip
