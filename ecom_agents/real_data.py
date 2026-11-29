@@ -126,11 +126,42 @@ def _leave_one_out_category_median(weekly: pd.DataFrame, products: pd.DataFrame,
     return weekly.merge(comp_df, on=["product_id", "week"], how="left")
 
 
+def _load_reviews_csv(reviews_path: str | Path, dense_skus: list[str], n_weeks: int) -> tuple[pd.DataFrame, int, int]:
+    """Lit un CSV d'avis avec product_id=StockCode (str), filtre aux dense_skus et semaines valides."""
+    rev = pd.read_csv(reviews_path, dtype={"product_id": str})
+    required = {"product_id", "week", "text", "rating"}
+    missing = required - set(rev.columns)
+    if missing:
+        raise ValueError(f"Colonnes manquantes dans reviews_path : {sorted(missing)}")
+    total_rows = len(rev)
+    rev = rev[["product_id", "week", "text", "rating"]].copy()
+    rev["product_id"] = rev["product_id"].fillna("").astype(str).str.strip()
+    rev["week"] = pd.to_numeric(rev["week"], errors="coerce")
+    rev["rating"] = pd.to_numeric(rev["rating"], errors="coerce")
+    dense_set = set(dense_skus)
+    valid = (
+        rev["product_id"].isin(dense_set)
+        & rev["week"].notna()
+        & (rev["week"] >= 0)
+        & (rev["week"] < n_weeks)
+        & rev["text"].notna()
+        & rev["rating"].notna()
+    )
+    kept = rev.loc[valid, ["product_id", "week", "text", "rating"]].copy()
+    kept["week"] = kept["week"].astype(int)
+    kept["text"] = kept["text"].astype(str)
+    kept = kept.reset_index(drop=True)
+    dropped = total_rows - len(kept)
+    print(f"[reviews] kept {len(kept)}/{total_rows} rows (dropped {dropped})")
+    return kept, total_rows, dropped
+
+
 def load_online_retail_tables(
     csv_path: str | Path = "data/data.csv",
     test_weeks: int = 8,
     country: str = "United Kingdom",
     cost_ratio: float = 0.60,
+    reviews_path: str | Path | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
     """Prépare `(products, weekly, reviews, meta)` depuis le CSV Kaggle Online Retail."""
     df = pd.read_csv(
@@ -203,7 +234,14 @@ def load_online_retail_tables(
         ["product_id", "week"]
     ).reset_index(drop=True)
 
-    reviews = _build_placeholder_reviews(dense_skus)
+    if reviews_path is not None:
+        reviews, rev_total, rev_dropped = _load_reviews_csv(reviews_path, dense_skus, n_weeks)
+        rev_is_placeholder = False
+    else:
+        reviews = _build_placeholder_reviews(dense_skus)
+        rev_total, rev_dropped = len(reviews), 0
+        rev_is_placeholder = True
+
     meta = {
         "country": country,
         "raw_calendar_weeks": len(all_weeks),
@@ -213,6 +251,10 @@ def load_online_retail_tables(
         "t0": t0,
         "n_products": len(dense_skus),
         "category_counts": products["category"].value_counts().to_dict(),
+        "reviews_is_placeholder": rev_is_placeholder,
+        "reviews_total_rows": rev_total,
+        "reviews_kept_rows": len(reviews),
+        "reviews_dropped_rows": rev_dropped,
     }
     return products, weekly, reviews, meta
 
@@ -223,12 +265,14 @@ def build_online_retail_world(
     window: int = 8,
     seed: int = 42,
     country: str = "United Kingdom",
+    reviews_path: str | Path | None = None,
 ) -> tuple[World, Config, dict]:
     """Construit un objet `World` (`simulatable=False`) prêt pour `Orchestrator`."""
     products, weekly, reviews, meta = load_online_retail_tables(
         csv_path=csv_path,
         test_weeks=test_weeks,
         country=country,
+        reviews_path=reviews_path,
     )
     cfg = Config(seed=seed, n_products=len(products), n_weeks=meta["kept_weeks"], test_weeks=test_weeks, window=window)
     world = world_from_tables(cfg, products, weekly, reviews)

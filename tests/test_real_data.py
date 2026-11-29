@@ -101,6 +101,35 @@ def test_loader_rules_on_synthetic_csv(tmp_path):
     assert set(reviews["rating"]) == {1, 5}
 
 
+def test_reviews_csv_loading_and_placeholder_default(tmp_path):
+    csv_path = _write_synthetic_retail_csv(tmp_path / "retail.csv")
+    rev_path = tmp_path / "reviews.csv"
+    pd.DataFrame([
+        {"product_id": "10001", "week": 0, "text": "great sturdy product", "rating": 5},
+        {"product_id": "10002", "week": 1, "text": "poor flimsy item", "rating": 1},
+        {"product_id": "UNKNOWN_999", "week": 0, "text": "unknown sku", "rating": 5},
+        {"product_id": "DOT", "week": 0, "text": "service code excluded", "rating": 1},
+    ]).to_csv(rev_path, index=False)
+
+    # Avec reviews_path : colonnes exactes, IDs inconnus supprimés, mapping conservé dans world_from_tables
+    _, _, rev_loaded, meta = load_online_retail_tables(csv_path, test_weeks=2, reviews_path=rev_path)
+    assert list(rev_loaded.columns) == ["product_id", "week", "text", "rating"]
+    assert rev_loaded["product_id"].tolist() == ["10001", "10002"]
+    assert meta["reviews_is_placeholder"] is False
+    assert meta["reviews_total_rows"] == 4
+    assert meta["reviews_kept_rows"] == 2
+    assert meta["reviews_dropped_rows"] == 2
+
+    world_with_rev, _, _ = build_online_retail_world(csv_path, test_weeks=2, window=2, reviews_path=rev_path)
+    assert world_with_rev.reviews["product_id"].tolist() == [0, 1]
+
+    # Sans reviews_path : placeholder conservé par défaut
+    products_def, _, rev_def, meta_def = load_online_retail_tables(csv_path, test_weeks=2)
+    assert meta_def["reviews_is_placeholder"] is True
+    assert len(rev_def) == 2 * len(products_def)
+    assert (rev_def["week"] == 0).all()
+
+
 def test_real_online_retail_uk_world_and_light_pipeline():
     csv_path = Path("data/data.csv")
     if not csv_path.exists():
