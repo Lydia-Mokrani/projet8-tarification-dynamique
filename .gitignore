@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 data/
 ecom_agents/models/
+Reviews.csv
+models/
+*.zip
