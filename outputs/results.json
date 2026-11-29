@@ -15,41 +15,41 @@
       "f1": 0.9596928982725528
     },
     "transformer[torch]": {
-      "accuracy": 0.8851462372658561,
-      "f1": 0.8988861565167077
+      "accuracy": 0.8874465987512323,
+      "f1": 0.9012541444428427
     }
   },
   "reputation_qualite": {
-    "correlation_rep_estimee_vs_vraie": 0.5049437055689249
+    "correlation_rep_estimee_vs_vraie": 0.5009908979963004
   },
   "prevision_demande": {
-    "MAPE_LSTM": 0.08795984564916523,
-    "MAPE_ridge": 0.08785870283548217,
+    "MAPE_LSTM": 0.08830892228448237,
+    "MAPE_ridge": 0.0878930873292343,
     "MAPE_naive": 0.12118423162135741
   },
   "segmentation": {
-    "cv_accuracy_decision_tree": 0.7333333333333333,
-    "cv_accuracy_random_forest": 0.8333333333333333
+    "cv_accuracy_decision_tree": 0.6166666666666667,
+    "cv_accuracy_random_forest": 0.7666666666666666
   },
   "elasticite": {
-    "elasticite_MAE_regression": 0.16596242366733113,
-    "elasticite_MAE_apres_shrinkage": 0.16596242366733113,
-    "elasticite_correlation": 0.9183534494504152
+    "elasticite_MAE_regression": 0.16953378932860572,
+    "elasticite_MAE_apres_shrinkage": 0.16953378932860572,
+    "elasticite_correlation": 0.9145561242262883
   },
-  "regles_arbre": "|--- volatilite_ventes <= 0.23\n|   |--- freq_promos <= 0.26\n|   |   |--- prix_vs_concurrent <= 1.01\n|   |   |   |--- class: 0\n|   |   |--- prix_vs_concurrent >  1.01\n|   |   |   |--- class: 0\n|   |--- freq_promos >  0.26\n|   |   |--- log_prix <= 3.59\n|   |   |   |--- class: 1\n|   |   |--- log_prix >  3.59\n|   |   |   |--- class: 0\n|--- volatilite_ventes >  0.23\n|   |--- log_prix <= 3.89\n|   |   |--- class: 1\n|   |--- log_prix >  3.89\n|   |   |--- class: 1\n",
+  "regles_arbre": "|--- volatilite_ventes <= 0.23\n|   |--- volatilite_ventes <= 0.21\n|   |   |--- freq_promos <= 0.26\n|   |   |   |--- class: 0\n|   |   |--- freq_promos >  0.26\n|   |   |   |--- class: 0\n|   |--- volatilite_ventes >  0.21\n|   |   |--- log_prix <= 3.34\n|   |   |   |--- class: 1\n|   |   |--- log_prix >  3.34\n|   |   |   |--- class: 0\n|--- volatilite_ventes >  0.23\n|   |--- log_prix <= 3.89\n|   |   |--- class: 1\n|   |--- log_prix >  3.89\n|   |   |--- class: 1\n",
   "importances_rf": {
-    "volatilite_ventes": 0.2838121994915339,
-    "cat_electronique": 0.1131620147657591,
-    "log_prix": 0.0888825871475313,
-    "log_volume": 0.08058009642786527,
-    "taux_marge": 0.07657053566574669,
-    "freq_promos": 0.07613149427779442,
-    "prix_vs_concurrent": 0.0717011344191581,
-    "cat_epicerie": 0.07142633078025772,
-    "reputation_moy": 0.054278287253071655,
-    "cat_maison": 0.04301492256758947,
-    "cat_mode": 0.027421482377283344,
-    "cat_beaute": 0.013018914826408899
+    "volatilite_ventes": 0.3138147194644788,
+    "cat_electronique": 0.10122385141664866,
+    "log_volume": 0.09264872713935436,
+    "log_prix": 0.08726991368904559,
+    "cat_epicerie": 0.07776025239539451,
+    "prix_vs_concurrent": 0.07218955928999715,
+    "taux_marge": 0.0712769539298994,
+    "freq_promos": 0.05152100292351197,
+    "reputation_moy": 0.047711353940953764,
+    "cat_maison": 0.04473987291232456,
+    "cat_mode": 0.02413427926080692,
+    "cat_beaute": 0.01570951363758424
   },
   "backtest": {
     "statique": {
@@ -65,47 +65,47 @@
       "gain_marge_vs_statique_%": -3.906643415479516
     },
     "multi_agents": {
-      "marge_totale": 1141964.9934690315,
-      "chiffre_affaires": 2734512.5138133615,
-      "unites": 64562.46924350042,
-      "gain_marge_vs_statique_%": 2.153553043265277
+      "marge_totale": 1142469.3825177131,
+      "chiffre_affaires": 2734488.6269148565,
+      "unites": 64568.35361846948,
+      "gain_marge_vs_statique_%": 2.1986727568586106
     },
     "oracle": {
-      "marge_totale": 1147066.884114788,
-      "chiffre_affaires": 2739533.4360281345,
-      "unites": 64599.825679415764,
-      "gain_marge_vs_statique_%": 2.609938536413381
+      "marge_totale": 1147618.5032938549,
+      "chiffre_affaires": 2740760.8030491937,
+      "unites": 64661.62015803457,
+      "gain_marge_vs_statique_%": 2.659283183045069
     }
   },
   "backtest_par_categorie": [
     {
       "categorie": "beaute",
       "n": 15,
-      "gain_%_multi_agents": 4.86,
+      "gain_%_multi_agents": 4.71,
       "gain_%_alignement": 0.18
     },
     {
       "categorie": "electronique",
       "n": 12,
-      "gain_%_multi_agents": -1.63,
+      "gain_%_multi_agents": -1.76,
       "gain_%_alignement": -5.0
     },
     {
       "categorie": "epicerie",
       "n": 10,
-      "gain_%_multi_agents": -2.23,
+      "gain_%_multi_agents": -1.93,
       "gain_%_alignement": -12.39
     },
     {
       "categorie": "maison",
       "n": 17,
-      "gain_%_multi_agents": 7.54,
+      "gain_%_multi_agents": 7.6,
       "gain_%_alignement": 2.49
     },
     {
       "categorie": "mode",
       "n": 6,
-      "gain_%_multi_agents": -3.01,
+      "gain_%_multi_agents": -3.21,
       "gain_%_alignement": -6.97
     }
   ]
