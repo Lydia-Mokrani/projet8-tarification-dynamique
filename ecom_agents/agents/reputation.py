@@ -1,6 +1,8 @@
 """Agent Réputation : Transformer (analyse d'avis) + Naive Bayes (baseline)."""
 from __future__ import annotations
 
+import os
+
 import numpy as np
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -10,7 +12,7 @@ from sklearn.naive_bayes import MultinomialNB
 from ..config import Config, resolve_backend
 from .base import Agent, Message
 
-HF_MODEL = "distilbert-base-uncased-finetuned-sst-2-english"
+HF_MODEL = os.environ.get("REP_MODEL", "distilbert-base-uncased-finetuned-sst-2-english")
 
 
 class NaiveBayesSentiment:
